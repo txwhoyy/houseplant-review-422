@@ -31,6 +31,11 @@ def main() -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        # mkstemp creates mode 0600; the grader must be able to read the
+        # entry, so widen to 0644 before the atomic rename publishes it.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, "/output/entry.txt")
     except BaseException:
         try:
